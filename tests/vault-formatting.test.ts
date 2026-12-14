@@ -24,3 +24,22 @@ describe('Vault Formatting plugin', () => {
     expect(manifest.backend).toBeUndefined()
   })
 })
+
+describe('formatting edge cases (2026-12-14)', () => {
+  it('keeps blank lines blank and normalises CRLF', async () => {
+    const {formatSelection: f} = await import('../src/index.js')
+    expect(f('heading', 'One\r\n\r\nTwo')).toBe('## One\n\n## Two')
+    expect(f('quote', 'A\n\nB')).toBe('> A\n\n> B')
+  })
+  it('keeps a checked task checked', async () => {
+    const {formatSelection: f} = await import('../src/index.js')
+    expect(f('checklist', '- [x] Done\nNew')).toBe('- [x] Done\n- [ ] New')
+  })
+  it('cannot inject structure through a title, and handles empties', async () => {
+    const {copyAsMarkdown: c, readingTimeMinutes} = await import('../src/index.js')
+    expect(c('Title\n# Injected', 'Body')).toBe('# Title # Injected\n\nBody\n')
+    expect(c('', 'Body')).toBe('Body\n'); expect(c('T', '')).toBe('# T\n'); expect(c('', '')).toBe('')
+    expect(readingTimeMinutes('')).toBe(0); expect(readingTimeMinutes('word '.repeat(201))).toBe(2)
+    expect(readingTimeMinutes('one', 0)).toBe(1)
+  })
+})
