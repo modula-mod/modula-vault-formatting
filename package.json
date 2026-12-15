@@ -10,10 +10,11 @@
   "scripts": {
     "frontend:check": "tsc -p tsconfig.frontend.json",
     "frontend:build": "pnpm frontend:check && node scripts/build-frontend.mjs",
-    "build": "pnpm frontend:build && tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.frontend.json",
+    "build": "node scripts/clean-build.mjs && pnpm frontend:build && tsc -p tsconfig.build.json && node scripts/check-package-entry.mjs",
     "test": "vitest run",
     "generate:manifests": "node scripts/generate-manifests.mjs",
-    "verify": "pnpm build && pnpm test && node scripts/verify-release.mjs",
+    "verify": "pnpm typecheck && pnpm build && pnpm test && node scripts/verify-release.mjs",
     "release:package": "node scripts/package-release.mjs"
   },
   "dependencies": {
